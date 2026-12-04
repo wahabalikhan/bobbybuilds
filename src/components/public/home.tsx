@@ -113,7 +113,7 @@ function Picture({ project, eager }: { project: PublicProject; eager: boolean })
 	if (style === "art") {
 		return (
 			// 300px wide from 16px inside the card's left edge; the card crops what doesn't fit.
-			<div className="-mx-7 -mb-7 mt-auto pl-4 pt-10 sm:-mx-8 sm:-mb-8 xl:pt-6">
+			<div className="-mx-7 -mb-7 mt-auto pl-4 pt-6 sm:-mx-8 sm:-mb-8 xl:pt-3">
 				{/* eslint-disable-next-line @next/next/no-img-element -- static WebP with srcset, from npm run build:images */}
 				<img src={shot.src} srcSet={shot.srcSet} sizes="300px" width={shot.width} height={shot.height} alt={project.screenshot.alt} loading={loading} className="block h-auto w-[300px] max-w-none" />
 			</div>
@@ -169,7 +169,7 @@ export function ProjectCard({ project, number, today, anchor = false, eager = fa
 				</h2>
 				{project.workingName && <span className={`${PILL} border border-project-ink/60`}>Working name</span>}
 			</div>
-			{project.pitch && <p className="mt-4 text-[17px] leading-relaxed text-project-ink-2">{project.pitch}</p>}
+			{project.pitch && <p className="mt-3 text-[15px] leading-relaxed text-project-ink-2">{project.pitch}</p>}
 			{numbers.length > 0 && (
 				<dl className="mt-7 flex flex-wrap gap-x-8 gap-y-4">
 					{numbers.map((n) => (
@@ -180,22 +180,17 @@ export function ProjectCard({ project, number, today, anchor = false, eager = fa
 					))}
 				</dl>
 			)}
-			{(project.platforms || cta) && (
-				<div className="mt-5 text-[17px] leading-relaxed">
-					{project.platforms && <p className="text-project-ink-2">{project.platforms}</p>}
-					{cta && (
-						<a
-							href={cta.url}
-							target="_blank"
-							rel="noopener noreferrer"
-							className="relative z-10 -mx-1 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1 font-semibold underline underline-offset-4 hover:decoration-2 focus-visible:outline-project-ink"
-						>
-							{cta.label}
-							<ArrowOut />
-							{NEW_TAB}
-						</a>
-					)}
-				</div>
+			{cta && (
+				<a
+					href={cta.url}
+					target="_blank"
+					rel="noopener noreferrer"
+					className="relative z-10 -mx-1 mt-3 inline-flex min-h-11 items-center gap-1.5 self-start rounded-lg px-1 text-[15px] font-semibold underline underline-offset-4 hover:decoration-2 focus-visible:outline-project-ink"
+				>
+					{cta.label}
+					<ArrowOut />
+					{NEW_TAB}
+				</a>
 			)}
 			<Picture project={project} eager={eager} />
 		</article>

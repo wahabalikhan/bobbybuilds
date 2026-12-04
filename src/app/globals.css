@@ -198,7 +198,7 @@
 
 /*
  * Project card colours (Card colour in a project's Settings, src/lib/card-themes.ts). Each sets the
- * card's background, its text, its secondary text (the place, one-liner and platforms) and its
+ * card's background, its text, its secondary text (the place and one-liner) and its
  * status pill's background. Contrast on the card (and the pill's white text on the pill):
  *   white:     ink 17.93:1, ink-2 8.19:1; pills are the tints (Live 4.82:1, Building 5.99:1, Coming soon 7.25:1)
  *   blue:      white 6.70:1, #dde4f9 5.28:1; pill 16% white, white text 4.84:1
