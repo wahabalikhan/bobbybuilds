@@ -215,7 +215,7 @@ A new, light-only bento look for the home page and the journey, and a page for e
 
 ## 13. Worklog, and the home page newest first
 
-- Committed, pushed and deployed on 4 December 2026 (commit hash recorded after the deploy). Checks: typecheck, lint, 567 tests, `test:admin-live` (25 admin pages in Chrome), and Chrome checks of the home page at 1512 × 860, 1440, 834 and 390 (order, card heights, nothing scrolling sideways, the phone menu by mouse and keyboard, every card link, pill contrast). Safari wasn't available (its remote automation is off).
+- `7670b45` (4 December 2026): committed, pushed and deployed. Live afterwards: both project cards on the home page, and "Join the waiting list" going to `https://worklog.bobbybuilds.app/?ref=bobbybuilds#join`. Checks: typecheck, lint, 567 tests, `test:admin-live` (25 admin pages in Chrome), and Chrome checks of the home page at 1512 × 860, 1440, 834 and 390 (order, card heights, nothing scrolling sideways, the phone menu by mouse and keyboard, every card link, pill contrast). Safari wasn't available (its remote automation is off).
 - **Live data:** migrations 0025 and 0026 ran on the live database before the deploy (with the go-ahead).
 
 Worklog, a timer and invoicing app for Mac and iPhone (Coming soon, at worklog.bobbybuilds.app with a waiting list), joins the public page, and the home page puts the newest projects first, from the designs in `~/Downloads/bobbybuilds-redesign` (local only).
