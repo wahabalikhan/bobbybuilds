@@ -7,16 +7,8 @@ describe("seed", () => {
 			.prepare("SELECT slug, name, status, tagline, allowed_origins, public_key, secret_key_hash FROM projects ORDER BY sort_order")
 			.all<Record<string, string | null>>();
 		const seeded = results.filter((row) => row.slug === "portfolio" || row.slug === "realtechjobs");
+		// Newest first since migration 0026: RealTechJobs, then Portfolio.
 		expect(seeded).toEqual([
-			{
-				slug: "portfolio",
-				name: "Portfolio",
-				status: "live",
-				tagline: "Product design case studies, from research to results.",
-				allowed_origins: '["https://wahabalikhan.com","https://www.wahabalikhan.com"]',
-				public_key: null,
-				secret_key_hash: null,
-			},
 			{
 				// Renamed by migration 0023.
 				slug: "realtechjobs",
@@ -25,6 +17,15 @@ describe("seed", () => {
 				// Set by migration 0011 (numbers filled in on the public page, with a fallback).
 				tagline: "{open_jobs} real tech jobs, straight from {active_companies} companies",
 				allowed_origins: '["https://realtechjobs.co.uk","https://techjobs.bobbybuilds.app"]',
+				public_key: null,
+				secret_key_hash: null,
+			},
+			{
+				slug: "portfolio",
+				name: "Portfolio",
+				status: "live",
+				tagline: "Product design case studies, from research to results.",
+				allowed_origins: '["https://wahabalikhan.com","https://www.wahabalikhan.com"]',
 				public_key: null,
 				secret_key_hash: null,
 			},
@@ -38,8 +39,8 @@ describe("seed", () => {
 			)
 			.all<{ slug: string; key: string }>();
 		expect(results.filter((r) => ["portfolio", "realtechjobs"].includes(r.slug))).toEqual([
-			{ slug: "portfolio", key: "visitors" },
 			{ slug: "realtechjobs", key: "visitors" },
+			{ slug: "portfolio", key: "visitors" },
 		]);
 	});
 });
@@ -427,6 +428,10 @@ describe("phase 10: profile, project cards, journey types and money", () => {
 		["an emoji field over 16 characters", { emoji: "x".repeat(17) }],
 		["a case study link that isn't https", { case_study_url: "http://example.com" }],
 		["a paused flag that isn't 0 or 1", { is_paused: 2 }],
+		["a coming soon flag that isn't 0 or 1", { is_coming_soon: 2 }],
+		["a working name flag that isn't 0 or 1", { is_working_name: 2 }],
+		["platforms over 40 characters", { platforms: "x".repeat(41) }],
+		["platforms on more than one line", { platforms: "Mac\niPhone" }],
 	])("rejects a project with %s", async (_label, values) => {
 		await expectRejected(createProject(values));
 	});

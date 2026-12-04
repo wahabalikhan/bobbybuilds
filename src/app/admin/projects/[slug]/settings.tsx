@@ -43,11 +43,13 @@ export async function ProjectSettingsTab({ project }: { project: Project }) {
 							options={[
 								{ value: "live", label: "Live" },
 								{ value: "building", label: "Building" },
+								{ value: "soon", label: "Coming soon" },
 								{ value: "paused", label: "Paused" },
 								{ value: "idea", label: "Idea" },
 								{ value: "retired", label: "Retired" },
 							]}
 						/>
+						<TextField name="platforms" label="Platforms" defaultValue={project.platforms} maxLength={40} hint="Shown on its public card after its number, like “Mac and iPhone”. Leave blank for a website." />
 					</div>
 					<TextField type="url" name="site_url" label="Site address" defaultValue={project.siteUrl ?? ""} placeholder="https://" hint="Where the public card links to. It's checked every 5 minutes to see if it's up." />
 					<div className="space-y-4">
@@ -132,7 +134,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 /**
  * One form, saved together (publicPageAction): Show on my public page; the tagline (its fallback
  * only while it uses {numbers}); the switches for the numbers it can use, next to it; Show
- * visitors; the card style; and the extra lines for the chart's hover card.
+ * visitors; the card colour and Working name; and the extra lines for the chart's hover card.
  */
 function PublicPage({ project, metrics, numbers }: { project: Project; metrics: Metric[]; numbers: Awaited<ReturnType<typeof outcomeNumbers>> }) {
 	const visitors = metrics.find((m) => m.source === "collector" && m.key === "visitors");
@@ -167,11 +169,20 @@ function PublicPage({ project, metrics, numbers }: { project: Project; metrics: 
 			)}
 			<SelectField
 				name="card_theme"
-				label="Card style"
+				label="Card colour"
 				defaultValue={cardTheme(project.cardTheme).id}
 				options={CARD_THEMES.map((t) => ({ value: t.id, label: t.label }))}
-				hint={`How its card looks on your public page. ${CARD_THEMES.filter((t) => t.id).map((t) => `${t.label}: ${t.hint[0].toLowerCase()}${t.hint.slice(1)}`).join(" ")}`}
+				hint={`Its card on your public page. ${CARD_THEMES.map((t) => `${t.label}: ${t.hint[0].toLowerCase()}${t.hint.slice(1)}`).join(" ")}`}
 			/>
+			<div className="rounded-2xl border border-line">
+				<Switch
+					id="working_name"
+					name="working_name"
+					label="Working name"
+					hint={`Adds a “Working name” tag beside ${project.name} on its card, and “working name” beside the Building pill under your name while it’s the project you’re building.`}
+					checked={project.workingName}
+				/>
+			</div>
 			<Outcomes project={project} numbers={numbers} />
 		</SettingsForm>
 	);

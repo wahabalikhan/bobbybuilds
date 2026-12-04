@@ -15,7 +15,7 @@ import { taglineKeys } from "@/lib/public/product-line";
 export type Errors = Record<string, string>;
 export type Result<T> = { ok: true; value: T; notes?: string[] } | { ok: false; errors: Errors };
 
-const STATUSES: ProjectStatus[] = ["live", "building", "paused", "idea", "retired"];
+const STATUSES: ProjectStatus[] = ["live", "building", "soon", "paused", "idea", "retired"];
 
 const text = (value: FormDataEntryValue | null | undefined) => (typeof value === "string" ? value.replace(/\r\n/g, "\n").trim() : "");
 
@@ -72,6 +72,8 @@ export type ProjectDetails = {
 	links: ProjectLink[];
 	sortOrder: number;
 	startedOn: string | null;
+	/** What it runs on ("Mac and iPhone"). "" = none. */
+	platforms: string;
 };
 
 /**
@@ -131,6 +133,9 @@ export function validateProjectDetails(values: FormValues, logos: string[]): Res
 	const startedOn = text(values.started_on);
 	if (startedOn && !isDay(startedOn)) errors.started_on = "Choose a date.";
 
+	const platforms = text(values.platforms).replace(/\s+/g, " ");
+	if (platforms.length > 40) errors.platforms = `Keep it to 40 characters or fewer (this is ${platforms.length}).`;
+
 	const sortOrder = Number(text(values.sort_order) || "0");
 	if (!Number.isInteger(sortOrder) || sortOrder < -1000 || sortOrder > 1000) errors.sort_order = "Use a whole number between -1000 and 1000.";
 
@@ -149,6 +154,7 @@ export function validateProjectDetails(values: FormValues, logos: string[]): Res
 		links: parseLinks(text(values.links), errors),
 		sortOrder,
 		startedOn: startedOn && isDay(startedOn) ? startedOn : null,
+		platforms,
 	};
 	return Object.keys(errors).length ? { ok: false, errors } : { ok: true, value };
 }

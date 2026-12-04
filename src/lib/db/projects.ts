@@ -3,8 +3,11 @@
  * JSON columns are parsed here so callers get plain arrays.
  */
 
-/** "paused" is stored as is_paused (migration 0012) and shown instead of the stored status. */
-export type ProjectStatus = "live" | "building" | "paused" | "idea" | "retired";
+/**
+ * "paused" is stored as is_paused (migration 0012) and "soon" (Coming soon) as is_coming_soon
+ * (migration 0025), each shown instead of the stored status.
+ */
+export type ProjectStatus = "live" | "building" | "soon" | "paused" | "idea" | "retired";
 
 export type ProjectLink = { label: string; url: string };
 
@@ -49,6 +52,10 @@ export type Project = {
 	startedOn: string | null;
 	/** Its public card's style (src/lib/card-themes.ts). "" = the standard card. */
 	cardTheme: string;
+	/** What it runs on, under the one-liner on its public card ("Mac and iPhone"). "" = none. */
+	platforms: string;
+	/** Its name is a working name: a "Working name" tag on its card (migration 0026). */
+	workingName: boolean;
 };
 
 type ProjectRow = {
@@ -74,6 +81,7 @@ type ProjectRow = {
 	show_public: number;
 	show_on_first_visit: number;
 	is_paused: number;
+	is_coming_soon: number;
 	emoji: string;
 	screenshot_path: string | null;
 	screenshot_alt: string;
@@ -82,12 +90,14 @@ type ProjectRow = {
 	now_text: string;
 	started_on: string | null;
 	card_theme: string;
+	platforms: string;
+	is_working_name: number;
 };
 
 // secret_key_hash is deliberately never selected into a Project.
 const PROJECT_COLUMNS = `id, slug, name, tagline, tagline_fallback, description_md, status, lesson, logo_path, site_url, health_url,
 	github_repo, links, allowed_origins, browser_events, funnel, public_key, secret_key_hint, sort_order, show_public, show_on_first_visit,
-	is_paused, emoji, screenshot_path, screenshot_alt, case_study_url, outcomes, now_text, started_on, card_theme`;
+	is_paused, is_coming_soon, emoji, screenshot_path, screenshot_alt, case_study_url, outcomes, now_text, started_on, card_theme, platforms, is_working_name`;
 
 function parseJsonArray<T>(value: string): T[] {
 	try {
@@ -106,7 +116,7 @@ function toProject(row: ProjectRow): Project {
 		tagline: row.tagline,
 		taglineFallback: row.tagline_fallback,
 		descriptionMd: row.description_md,
-		status: row.is_paused === 1 ? "paused" : row.status,
+		status: row.is_paused === 1 ? "paused" : row.is_coming_soon === 1 ? "soon" : row.status,
 		lesson: row.lesson,
 		logoPath: row.logo_path,
 		siteUrl: row.site_url,
@@ -129,6 +139,8 @@ function toProject(row: ProjectRow): Project {
 		nowText: row.now_text,
 		startedOn: row.started_on,
 		cardTheme: row.card_theme,
+		platforms: row.platforms,
+		workingName: row.is_working_name === 1,
 	};
 }
 

@@ -11,6 +11,7 @@ import { formatDay } from "@/lib/format";
 import { CARD, CARD_SMALL, EYEBROW, PUBLIC_PAGE } from "@/lib/layout";
 import { getSnapshot } from "@/lib/public/get";
 import { findPost, journeyPosts, postHref, type JourneyPost } from "@/lib/public/journey";
+import { siteLink } from "@/lib/public/site-link";
 import { site } from "@/lib/site";
 
 // Reads the public snapshot (rebuilt from the roll-ups every 10 minutes) on each request.
@@ -129,7 +130,15 @@ export default async function JourneyPostPage({ params, searchParams }: Props) {
 	const { post, previous, next } = found;
 	const more = posts.filter((p) => p !== post).slice(0, 3);
 	const url = `${site.url}${postHref(post.slug)}`;
-	const visit = post.project?.siteUrl ? { href: post.project.siteUrl, label: `Try ${post.project.name}` } : post.linkUrl ? { href: post.linkUrl, label: `Visit ${domain(post.linkUrl)}` } : null;
+	// The project's own call to action ("Join the waiting list") when it has one, else "Try <name>".
+	const cta = post.project ? siteLink(post.project) : null;
+	const visit = cta
+		? { href: cta.url, label: cta.label }
+		: post.project?.siteUrl
+			? { href: post.project.siteUrl, label: `Try ${post.project.name}` }
+			: post.linkUrl
+			? { href: post.linkUrl, label: `Visit ${domain(post.linkUrl)}` }
+			: null;
 	const share = [
 		{ label: "Share on X", href: `https://x.com/intent/post?${new URLSearchParams({ text: post.title, url })}` },
 		{ label: "Share on LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?${new URLSearchParams({ url })}` },

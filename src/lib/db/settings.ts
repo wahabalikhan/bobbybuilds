@@ -20,8 +20,9 @@ export async function createProject(db: D1Database, details: ProjectDetails): Pr
 	try {
 		const row = await db
 			.prepare(
-				`INSERT INTO projects (slug, name, tagline, description_md, status, lesson, logo_path, site_url, health_url, github_repo, links, sort_order, tagline_fallback, is_paused, started_on)
-				 VALUES (?1, ?2, ?3, ?4, CASE WHEN ?5 = 'paused' THEN 'building' ELSE ?5 END, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?5 = 'paused', ?14) RETURNING id`,
+				// "paused" and "soon" (Coming soon) are stored as flags, with 'building' underneath.
+				`INSERT INTO projects (slug, name, tagline, description_md, status, lesson, logo_path, site_url, health_url, github_repo, links, sort_order, tagline_fallback, is_paused, started_on, is_coming_soon, platforms)
+				 VALUES (?1, ?2, ?3, ?4, CASE WHEN ?5 IN ('paused', 'soon') THEN 'building' ELSE ?5 END, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?5 = 'paused', ?14, ?5 = 'soon', ?15) RETURNING id`,
 			)
 			.bind(
 				details.slug,
@@ -38,6 +39,7 @@ export async function createProject(db: D1Database, details: ProjectDetails): Pr
 				details.sortOrder,
 				details.taglineFallback,
 				details.startedOn,
+				details.platforms,
 			)
 			.first<{ id: number }>();
 		// Every project starts with visitors as its public headline number.
@@ -56,11 +58,13 @@ export async function updateProjectDetails(db: D1Database, id: number, details: 
 	try {
 		await db
 			.prepare(
-				// "paused" is stored as is_paused, keeping the stored status (live or building) underneath.
+				// "paused" and "soon" (Coming soon) are stored as is_paused and is_coming_soon, keeping the
+				// stored status (live or building) underneath.
 				`UPDATE projects SET slug = ?2, name = ?3, tagline = ?4, description_md = ?5,
-				   status = CASE WHEN ?6 = 'paused' THEN (CASE WHEN status IN ('live', 'building') THEN status ELSE 'building' END) ELSE ?6 END,
-				   is_paused = (?6 = 'paused'), lesson = ?7, logo_path = ?8,
-				   site_url = ?9, health_url = ?10, github_repo = ?11, links = ?12, sort_order = ?13, updated_at = ?14, tagline_fallback = ?15, started_on = ?16
+				   status = CASE WHEN ?6 IN ('paused', 'soon') THEN (CASE WHEN status IN ('live', 'building') THEN status ELSE 'building' END) ELSE ?6 END,
+				   is_paused = (?6 = 'paused'), is_coming_soon = (?6 = 'soon'), lesson = ?7, logo_path = ?8,
+				   site_url = ?9, health_url = ?10, github_repo = ?11, links = ?12, sort_order = ?13, updated_at = ?14, tagline_fallback = ?15, started_on = ?16,
+				   platforms = ?17
 				 WHERE id = ?1`,
 			)
 			.bind(
@@ -80,6 +84,7 @@ export async function updateProjectDetails(db: D1Database, id: number, details: 
 				now(),
 				details.taglineFallback,
 				details.startedOn,
+				details.platforms,
 			)
 			.run();
 	} catch (error) {
@@ -106,9 +111,14 @@ export async function setShowPublic(db: D1Database, id: number, show: boolean): 
 	await db.prepare("UPDATE projects SET show_public = ?2, show_on_first_visit = 0, updated_at = ?3 WHERE id = ?1").bind(id, show ? 1 : 0, now()).run();
 }
 
-/** Its public card's style: an id from CARD_THEMES ("" for the standard card), checked by the caller. */
+/** Its public card's colour: an id from CARD_THEMES ("" for the white card), checked by the caller. */
 export async function setCardTheme(db: D1Database, id: number, theme: string): Promise<void> {
 	await db.prepare("UPDATE projects SET card_theme = ?2, updated_at = ?3 WHERE id = ?1").bind(id, theme, now()).run();
+}
+
+/** Whether its name is a working name (a "Working name" tag on its public card). */
+export async function setWorkingName(db: D1Database, id: number, on: boolean): Promise<void> {
+	await db.prepare("UPDATE projects SET is_working_name = ?2, updated_at = ?3 WHERE id = ?1").bind(id, on ? 1 : 0, now()).run();
 }
 
 /** A new project: off the public page until its first visit arrives (showProjectsWithFirstVisit). */

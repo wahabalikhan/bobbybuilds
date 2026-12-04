@@ -12,7 +12,8 @@ export const SCREENSHOTS: string[] = [
 	"/screenshots/portfolio-desktop.webp",
 	"/screenshots/portfolio-showcase.webp",
 	"/screenshots/rtj-desktop.webp",
-	"/screenshots/rtj-phone-job.webp"
+	"/screenshots/rtj-phone-job.webp",
+	"/screenshots/worklog-card-art.webp"
 ];
 
 /** The profile photo's path (public/profile.png or .jpg, …), or null until one is added (the initial is shown). */

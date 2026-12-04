@@ -27,7 +27,7 @@ import { owner } from "@/lib/site";
 import { fillOutcome, fillTaglineParts, taglineKeys, type TaglinePart } from "./product-line";
 
 export const SNAPSHOT_KEY = "public-snapshot";
-export const SNAPSHOT_VERSION = 13;
+export const SNAPSHOT_VERSION = 15;
 
 /** The first month any product existed: the combined visitors trend starts here, not 12 months back. */
 export const FIRST_PRODUCT_MONTH = "2026-10";
@@ -89,10 +89,14 @@ export type PublicProject = {
 	now: string;
 	/** Its latest uptime check in the last day: true up, false down, null when there's none (the status dot pulses only while it's up). */
 	up: boolean | null;
-	/** Its card's style (src/lib/card-themes.ts): "" is the standard card. */
+	/** Its card's colour (src/lib/card-themes.ts): "" is the white card. */
 	theme: string;
 	/** Its white logo for a theme that uses one (public/logos/<slug>-reversed.*), else null. */
 	reversedLogoPath: string | null;
+	/** What it runs on, under the one-liner on its card ("Mac and iPhone"). "" = none. */
+	platforms: string;
+	/** Its name is a working name (a "Working name" tag on its card). */
+	workingName: boolean;
 };
 
 export type PublicEntry = {
@@ -267,6 +271,8 @@ export async function buildSnapshot(db: D1Database, today: string, now: number =
 			up: uptime.get(project.id) ?? null,
 			theme: cardTheme(project.cardTheme).id,
 			reversedLogoPath: reversedLogoFor(project),
+			platforms: project.platforms,
+			workingName: project.workingName,
 		});
 	}
 

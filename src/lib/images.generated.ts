@@ -38,5 +38,13 @@ export const IMAGES: Record<string, { width: number; height: number; widths: num
 			480,
 			780
 		]
+	},
+	"worklog-card-art": {
+		"width": 800,
+		"height": 840,
+		"widths": [
+			480,
+			800
+		]
 	}
 };

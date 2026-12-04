@@ -1,9 +1,10 @@
 /**
- * The home page's "Now" card and the green pill in the intro: what I'm working on this week.
- * Edit this file, then deploy. Keep it short and in plain UK English.
+ * What I'm working on. Only `status` is shown now: it's the pill under my name in the intro when no
+ * project is being built (otherwise the pill names the newest project that isn't live). The Now
+ * card that showed the rest was removed. Edit this file, then deploy. Plain UK English.
  */
 export const now: Now = {
-	/** The green pill under my name in the intro ("Building RealTechJobs"). Empty to hide it. */
+	/** The pill under my name when no project is being built ("Building RealTechJobs"). Empty to hide it. */
 	status: "Building RealTechJobs",
 	/** The card's heading. */
 	title: "Tidying every job ad into one clear layout",

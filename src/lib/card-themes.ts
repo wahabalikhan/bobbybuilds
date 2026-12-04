@@ -1,36 +1,32 @@
 /**
- * Card styles for a project's card on the public page, chosen in the project's Settings (On the
- * public page → Card style) and stored as projects.card_theme (migration 0024). '' is the standard
- * card. Since the bento redesign (Phase 12), "realtechjobs-blue" makes a project the home page's
- * tall blue featured card (src/app/page.tsx); the others show as the standard white card.
+ * Card colours for a project's card on the public page, chosen in the project's Settings (On the
+ * public page → Card colour) and stored as projects.card_theme (migrations 0024 and 0026). '' is
+ * the white card. Each colour is a class in globals.css (.card-blue …) that sets the card's
+ * --project-bg, --project-ink, --project-ink-2 and --project-pill, with every text colour's
+ * contrast noted there (4.5:1 or more, pills included).
  *
- * To add one: add it here and give it a look in src/components/public/home.tsx, checking every text
- * colour's contrast on it (4.5:1). No migration is needed.
+ * To add one: add it here and its class in globals.css, checking every text colour's contrast on
+ * it. No migration is needed: the CHECK only limits the id's shape.
  */
 export type CardTheme = {
 	id: string;
 	label: string;
-	/** Plain words for the Card style field's hint. */
+	/** Plain words for the Card colour field's hint. */
 	hint: string;
-	/** Use the project's white logo, public/logos/<slug>-reversed.*, when there is one. */
-	reversedLogo?: boolean;
-	/** Decorative comment pins under the content (CardPins). */
-	pins?: boolean;
+	/** Its class in globals.css. */
+	className: string;
+	/** White text on a strong colour: the status pill is translucent white. Otherwise dark text, and a white pill. */
+	dark: boolean;
 };
 
 export const CARD_THEMES: readonly CardTheme[] = [
-	{ id: "", label: "Standard", hint: "A white card, with the screenshot under the tagline." },
-	{
-		id: "realtechjobs-blue",
-		label: "RealTechJobs blue",
-		// The white logo comes from public/logos/<slug>-reversed.* when there is one.
-		hint: "The tall blue card beside your intro, with its live numbers and the screenshot rising from the bottom (a phone screenshot works best). Use it for one project.",
-		reversedLogo: true,
-	},
-	{ id: "portfolio-pins", label: "Portfolio", hint: "The standard white card for now: its tint and comment pins aren't in the new design.", pins: true },
+	{ id: "", label: "White", hint: "White, with a thin outline.", className: "card-white", dark: false },
+	{ id: "blue", label: "Blue", hint: "RealTechJobs blue, with white text.", className: "card-blue", dark: true },
+	{ id: "green", label: "Green", hint: "A deep green, with white text.", className: "card-green", dark: true },
+	{ id: "blue-grey", label: "Blue-grey", hint: "A soft blue-grey, with dark text (it matches Portfolio's screenshot).", className: "card-blue-grey", dark: false },
 ];
 
-/** The theme for a stored id; an unknown id is the standard card. */
+/** The theme for a stored id; an unknown id is the white card. */
 export function cardTheme(id: string): CardTheme {
 	return CARD_THEMES.find((t) => t.id === id) ?? CARD_THEMES[0];
 }

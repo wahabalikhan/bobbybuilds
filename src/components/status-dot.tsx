@@ -4,11 +4,12 @@
  * - Live: green, pulsing like RealTechJobs' live dot while its latest uptime check is up (still for
  *   reduced motion, and still green before its first check); "Down" with a still grey dot when the
  *   latest check failed.
- * - Building: still amber. Paused, Idea, Retired: still grey.
+ * - Building: still amber. Coming soon, Paused, Idea, Retired: still grey.
  */
 const STATUS: Record<string, { label: string; dot: string }> = {
 	live: { label: "Live", dot: "var(--good)" },
 	building: { label: "Building", dot: "var(--warning)" },
+	soon: { label: "Coming soon", dot: "var(--muted)" },
 	paused: { label: "Paused", dot: "var(--muted)" },
 	idea: { label: "Idea", dot: "var(--muted)" },
 	retired: { label: "Retired", dot: "var(--muted)" },

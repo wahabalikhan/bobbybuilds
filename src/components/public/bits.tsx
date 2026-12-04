@@ -24,23 +24,29 @@ export function Pill({ children, onBlue = false }: { children: ReactNode; onBlue
 	return <span className={`${PILL} ${onBlue ? "bg-on-accent-pill text-white" : "bg-plain-bg text-plain"}`}>{children}</span>;
 }
 
-const STATUS: Record<string, { label: string; tint: string; dot: string }> = {
-	live: { label: "Live", tint: "bg-shipped-bg text-shipped", dot: "bg-live-dot" },
-	building: { label: "Building", tint: "bg-building-bg text-building", dot: "bg-building" },
-	paused: { label: "Paused", tint: "bg-plain-bg text-plain", dot: "bg-muted" },
+/** Each status: its word, its text and tint (globals.css, .public-theme) and its dot. Contrast is noted beside the card colours in globals.css. */
+const STATUS: Record<string, { label: string; text: string; tint: string; dot: string }> = {
+	live: { label: "Live", text: "text-shipped", tint: "bg-shipped-bg", dot: "bg-live-dot" },
+	building: { label: "Building", text: "text-building", tint: "bg-building-bg", dot: "bg-building" },
+	soon: { label: "Coming soon", text: "text-plain", tint: "bg-plain-bg", dot: "bg-soon-dot" },
+	paused: { label: "Paused", text: "text-plain", tint: "bg-plain-bg", dot: "bg-muted" },
 };
 
 /**
  * A project's status as a pill with its dot and word (never colour alone). Live pulses while its
  * latest uptime check is up (still with reduced motion), and reads "Down" with a grey dot when it failed.
+ * `on`: the surface it sits on. "tint" (a white card): the status's own tint. "light" (a light
+ * coloured card, like Portfolio's blue-grey): white, with the status's text colour. "dark" (a strong
+ * coloured card, like RealTechJobs' blue): the card's translucent white pill (--project-pill), white text.
  */
-export function StatusPill({ status, up = null, onBlue = false }: { status: string; up?: boolean | null; onBlue?: boolean }) {
+export function StatusPill({ status, up = null, on = "tint" }: { status: string; up?: boolean | null; on?: "tint" | "light" | "dark" }) {
 	const s = STATUS[status];
 	if (!s) return null;
 	const down = status === "live" && up === false;
 	const pulse = status === "live" && up !== false;
+	const look = on === "dark" ? "bg-project-pill text-white" : down ? `${on === "light" ? "bg-card" : "bg-plain-bg"} text-plain` : `${on === "light" ? "bg-card" : s.tint} ${s.text}`;
 	return (
-		<span className={`inline-flex h-8 shrink-0 items-center gap-2 rounded-full px-3 text-[15px] font-medium ${onBlue ? "bg-on-accent-pill text-white" : down ? "bg-plain-bg text-plain" : s.tint}`}>
+		<span className={`inline-flex h-8 shrink-0 items-center gap-2 rounded-full px-3 text-[15px] font-medium ${look}`}>
 			<span aria-hidden className={`h-2 w-2 rounded-full ${down ? "bg-muted" : s.dot} ${pulse ? "motion-safe:animate-live" : ""}`} />
 			{down ? "Down" : s.label}
 		</span>

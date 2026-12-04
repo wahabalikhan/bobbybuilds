@@ -58,7 +58,8 @@ describe("days", () => {
 describe("project queries", () => {
 	it("returns the seeded projects in order with parsed lists", async () => {
 		const projects = await listProjects(db);
-		const [portfolio, jobBoard] = projects.filter((p) => ["portfolio", "realtechjobs"].includes(p.slug));
+		// Newest first since migration 0026: RealTechJobs, then Portfolio.
+		const [jobBoard, portfolio] = projects.filter((p) => ["portfolio", "realtechjobs"].includes(p.slug));
 		expect(portfolio.allowedOrigins).toEqual(["https://wahabalikhan.com", "https://www.wahabalikhan.com"]);
 		expect(portfolio.browserEvents).toEqual(["case_study_read", "contact_click", "comments_opened", "comment_posted"]);
 		expect(jobBoard.status).toBe("building");

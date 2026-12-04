@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { FeaturedProjectCard } from "@/components/public/home";
+import { ProjectCard } from "@/components/public/home";
 import { fillTagline, fillTaglineParts, fillText, productLine, RECENT_DAYS, taglineKeys } from "@/lib/public/product-line";
 import type { PublicProject } from "@/lib/public/snapshot";
 
@@ -49,7 +49,7 @@ describe("taglines with numbers", () => {
 		expect(fillTaglineParts(TEMPLATE, "", [], "2026-11-04")).toEqual([]);
 	});
 
-	it("the featured card shows the tagline without numbers, then the recent numbers in large figures", () => {
+	it("a project card shows the tagline without numbers, then the recent numbers in large figures", () => {
 		const project = {
 			slug: "realtechjobs",
 			name: "RealTechJobs",
@@ -57,6 +57,8 @@ describe("taglines with numbers", () => {
 			status: "live",
 			up: true,
 			siteUrl: "https://realtechjobs.co.uk",
+			links: [],
+			theme: "blue",
 			screenshot: null,
 			numbers: [
 				{ key: "open_jobs", label: "Open jobs", kind: "latest", figure: 4868, latestDay: "2026-11-04" },
@@ -64,14 +66,14 @@ describe("taglines with numbers", () => {
 				{ key: "visitors", label: "Visitors", kind: "count", figure: 50, latestDay: null },
 			],
 		} as unknown as PublicProject;
-		const text = renderToStaticMarkup(<FeaturedProjectCard project={project} number={2} today="2026-11-04" className="" />).replace(/<[^>]+>/g, "|");
+		const text = renderToStaticMarkup(<ProjectCard project={project} number={2} today="2026-11-04" className="" />).replace(/<[^>]+>/g, "|");
 		expect(text).toContain(FALLBACK);
 		expect(text).toMatch(/\|4,868\|/);
 		expect(text).toMatch(/\|open jobs\|/);
 		expect(text).toMatch(/\|838\|/);
 		expect(text).not.toContain("50");
 		// Over a week old: left out.
-		const stale = renderToStaticMarkup(<FeaturedProjectCard project={project} number={2} today={`2026-11-${String(4 + RECENT_DAYS + 1).padStart(2, "0")}`} className="" />);
+		const stale = renderToStaticMarkup(<ProjectCard project={project} number={2} today={`2026-11-${String(4 + RECENT_DAYS + 1).padStart(2, "0")}`} className="" />);
 		expect(stale).not.toContain("4,868");
 	});
 

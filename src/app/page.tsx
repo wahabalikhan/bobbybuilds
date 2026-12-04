@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/public/footer";
-import { FeaturedProjectCard, GitHubCard, IntroCard, LatestJourneyCard, NowCard, ProjectCard } from "@/components/public/home";
+import { GitHubCard, IntroCard, LatestJourneyCard, ProjectCard } from "@/components/public/home";
 import { NumberTiles, type TilesData } from "@/components/public/number-tiles";
 import { SiteHeader, SkipLink } from "@/components/public/site-header";
 import { PublicTracker } from "@/components/public/tracker";
@@ -9,6 +9,7 @@ import { daysBuilding } from "@/lib/days";
 import { PUBLIC_PAGE } from "@/lib/layout";
 import { getSnapshot } from "@/lib/public/get";
 import { journeyPosts } from "@/lib/public/journey";
+import type { PublicProject } from "@/lib/public/snapshot";
 import { homeTitle, owner } from "@/lib/site";
 
 // Reads the public snapshot (rebuilt from the roll-ups every 10 minutes) on each request.
@@ -23,27 +24,36 @@ export const metadata: Metadata = {
 };
 
 /** Statuses shown on the public page. Ideas and retired projects aren't, for now. */
-const SHOWN = new Set(["live", "building", "paused"]);
-
-/** The card style that makes a project the tall blue featured card. */
-const FEATURED_THEME = "realtechjobs-blue";
+const SHOWN = new Set(["live", "building", "soon", "paused"]);
 
 /**
- * The bento home page: a 6-column grid from lg (one column on phones, the number tiles two per row).
- * Row by row on desktop: the intro (4 columns) beside the featured project (2 columns, 2 rows tall);
- * the number tiles under the intro (with "Where the money goes" under them when it's open); the other
- * projects and Now (3 columns each); GitHub activity (4) and the latest from the journey (2).
- * Everything comes from the public snapshot, plus content/now.ts and the journey post files.
+ * The bento home page, newest project first. Everything comes from the public snapshot, plus
+ * content/now.ts and the journey post files.
+ *
+ * - Desktop (xl, 1280px and up), a 4-column grid: the intro (2 columns) with the number tiles 2 × 2
+ *   under it, beside the two newest projects (a column each, 674px tall, so the section ends where
+ *   the old featured card did and both cards end above the fold on a 14-inch laptop); then the
+ *   other projects and Latest from the journey (2 columns each); then GitHub activity, full width.
+ * - Tablet (md, 768 to 1279px), 2 columns: the intro full width, the two newest projects side by
+ *   side, the tiles in one row of four, the other projects and the journey, then GitHub.
+ * - Phone: one column, in the page's order: intro, the two newest projects, the tiles, the other
+ *   projects, the journey, GitHub.
+ *
+ * Projects are numbered from the oldest ("Project 01" is the last in the order). The pill under my
+ * name is the newest project that isn't live ("Building Worklog"), or content/now.ts's status.
  */
 export default async function Home() {
 	const snapshot = await getSnapshot();
 	const projects = snapshot.projects.filter((p) => SHOWN.has(p.status));
-	const featured = projects.find((p) => p.theme === FEATURED_THEME) ?? null;
-	const others = projects.filter((p) => p !== featured);
+	const top = projects.slice(0, 2);
+	const rest = projects.slice(2);
+	const number = (p: PublicProject) => projects.length - projects.indexOf(p);
+	const newestNotLive = projects.find((p) => p.status !== "live");
+	const building = newestNotLive ? { name: newestNotLive.name, workingName: newestNotLive.workingName } : null;
 	const posts = journeyPosts(snapshot);
 	const { profile, money, today } = snapshot;
-	// With a featured project, the intro and tiles share its rows; without one they're full width.
-	const left = featured ? "lg:col-span-4" : "lg:col-span-6";
+	// From xl the two newest projects sit in columns 3 and 4, spanning the intro's row and the tiles' row.
+	const topPlace = ["xl:col-start-3", "xl:col-start-4"];
 
 	const tiles: TilesData = {
 		building: profile.buildingSince && profile.buildingSince <= today ? { days: daysBuilding(profile.buildingSince, today), since: formatDay(profile.buildingSince) } : null,
@@ -66,16 +76,17 @@ export default async function Home() {
 			<PublicTracker />
 			<SkipLink />
 			<SiteHeader />
-			<main id="content" className={`${PUBLIC_PAGE} grid grid-cols-1 gap-4 lg:grid-cols-6`}>
-				<IntroCard className={left} />
-				{featured && <FeaturedProjectCard project={featured} number={projects.indexOf(featured) + 1} today={today} className="lg:col-span-2 lg:row-span-2" />}
-				<NumberTiles data={tiles} tilesClass={left} panelClass="lg:col-span-6" />
-				{others.map((p, i) => (
-					<ProjectCard key={p.slug} project={p} number={projects.indexOf(p) + 1} anchor={!featured && i === 0} className="lg:col-span-3" />
+			<main id="content" className={`${PUBLIC_PAGE} grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 xl:grid-rows-[minmax(0,1fr)_auto]`}>
+				<IntroCard building={building} className="md:col-span-2 xl:col-start-1 xl:row-start-1" />
+				{top.map((p, i) => (
+					<ProjectCard key={p.slug} project={p} number={number(p)} today={today} anchor={i === 0} eager className={`${topPlace[i]} xl:row-span-2 xl:row-start-1 xl:h-[674px]`} />
 				))}
-				<NowCard className="lg:col-span-3" />
-				<GitHubCard github={snapshot.activity?.github ?? null} className={posts.length ? "lg:col-span-4" : "lg:col-span-6"} />
-				{posts.length > 0 && <LatestJourneyCard posts={posts} className="lg:col-span-2" />}
+				<NumberTiles data={tiles} tilesClass="md:col-span-2 xl:col-start-1 xl:row-start-2" panelClass="md:col-span-2 xl:col-span-4" />
+				{rest.map((p) => (
+					<ProjectCard key={p.slug} project={p} number={number(p)} today={today} className="xl:col-span-2" />
+				))}
+				{posts.length > 0 && <LatestJourneyCard posts={posts} className="xl:col-span-2" />}
+				<GitHubCard github={snapshot.activity?.github ?? null} className="md:col-span-2 xl:col-span-4" />
 			</main>
 			<SiteFooter year={Number(today.slice(0, 4))} />
 		</div>

@@ -15,6 +15,12 @@ export const POSTS: Record<string, JourneyPostSource> = {
 		"numbers": [],
 		"body": ""
 	},
+	"building-worklog-a-timer-that-writes-the-invoice": {
+		"image": null,
+		"imageAlt": "",
+		"numbers": [],
+		"body": "So I’m building the tool I wanted. Worklog is a timer and invoicing app for UK freelancers who bill by the hour or the day. Start a timer from your Mac’s menu bar or your iPhone, write one line about the work when you stop, and at month end your time becomes an invoice with everything it needs.\n\nThe website is live with a waiting list. The Mac and iPhone apps are next, and I’ll share how they come together here.\n\nWorklog is a working name, so it may change before launch."
+	},
 	"marc-lou-and-building-in-public": {
 		"image": null,
 		"imageAlt": "",

@@ -44,7 +44,7 @@ export default async function AdminHome() {
 	const chart = await Promise.all(
 		counted.map(async (s) => ({ slug: s.project.slug, name: s.project.name, logoPath: iconFor(s.project), monthly: await monthlyVisitors(env.DB, today, s.project.id) })),
 	);
-	const main = summaries.filter((s) => ["live", "building", "paused"].includes(s.project.status));
+	const main = summaries.filter((s) => ["live", "building", "soon", "paused"].includes(s.project.status));
 	// Turning off counting: a one-time link for each site other than this one.
 	const otherSites = summaries.flatMap((s) => {
 		const origin = s.project.siteUrl ? new URL(s.project.siteUrl).origin : null;

@@ -21,6 +21,7 @@ import {
 	listJourney,
 	setOrigins,
 	setCardTheme,
+	setWorkingName,
 	setPublicCard,
 	setShowPublic,
 	SlugTakenError,
@@ -69,7 +70,7 @@ export async function saveDetailsCore(db: D1Database, prev: FormState, values: F
 	const project = await projectFrom(db, values);
 	if (!project) return missing(prev);
 	// Fields a form doesn't send keep their saved values, so saving never wipes or renames them:
-	// About sends name, status, site address, order and live date; On the public page sends the
+	// About sends name, status, platforms, site address, order and live date; On the public page sends the
 	// tagline, its fallback and the extra lines; neither sends the slug, description, lesson,
 	// links, logo, health address or GitHub repo.
 	const kept: FormValues = {
@@ -77,6 +78,7 @@ export async function saveDetailsCore(db: D1Database, prev: FormState, values: F
 		status: project.status,
 		site_url: project.siteUrl ?? "",
 		started_on: project.startedOn ?? "",
+		platforms: project.platforms,
 		tagline: project.tagline,
 		tagline_fallback: project.taglineFallback,
 		slug: project.slug,
@@ -161,6 +163,7 @@ export async function startProjectCore(db: D1Database, prev: FormState, values: 
 		links: [],
 		// Its charts start when its tracking begins until a "Started on" date is set in Settings.
 		startedOn: null,
+		platforms: "",
 		// New projects go to the end of the list; the order can be changed in Settings.
 		sortOrder: Math.min(1000, Math.max(0, ...projects.map((p) => p.sortOrder)) + 1),
 	});
@@ -252,8 +255,8 @@ export async function visibilityCore(db: D1Database, prev: FormState, values: Fo
 
 /**
  * "On the public page", one form: the tagline, its fallback and the extra lines (checked and saved
- * like About this project), then Show on my public page, Show visitors, the number switches and the
- * card style. Nothing is saved if the tagline, a line or the card style has a problem. The notes say which {numbers} in them
+ * like About this project), then Show on my public page, Show visitors, the number switches, the
+ * card colour and Working name. Nothing is saved if the tagline, a line or the card colour has a problem. The notes say which {numbers} in them
  * aren't public, as the switches now stand.
  */
 export async function publicPageCore(db: D1Database, prev: FormState, values: FormValues, ctx: Context): Promise<ActionResult> {
@@ -261,12 +264,16 @@ export async function publicPageCore(db: D1Database, prev: FormState, values: Fo
 	if (!project) return missing(prev);
 	// Checked first, so a bad value saves nothing. Not sent: the saved style stays.
 	const theme = values.card_theme;
-	if (theme !== undefined && !isCardTheme(theme)) return { state: failed(prev, values, { card_theme: "Choose one of the card styles." }) };
+	if (theme !== undefined && !isCardTheme(theme)) return { state: failed(prev, values, { card_theme: "Choose one of the card colours." }) };
 	const textValues = Object.fromEntries(Object.entries(values).filter(([key]) => key === "project_id" || key === "tagline" || key === "tagline_fallback" || /^outcome_\d+$/.test(key)));
 	const text = await saveDetailsCore(db, prev, textValues, ctx);
 	if (text.state.status !== "ok") return { state: { ...text.state, values } };
 	const visibility = await visibilityCore(db, prev, values);
-	if (theme !== undefined) await setCardTheme(db, project.id, theme);
+	if (theme !== undefined) {
+		await setCardTheme(db, project.id, theme);
+		// Sent with the card colour, so an unticked switch (sent as nothing) turns it off.
+		await setWorkingName(db, project.id, values.working_name === "on");
+	}
 	const saved = (await listProjects(db)).find((p) => p.id === project.id)!;
 	const metrics = await listMetrics(db, project.id);
 	const isPublic = (key: string) => metrics.find((m) => m.key === key)?.isPublic ?? false;
