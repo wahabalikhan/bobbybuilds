@@ -1,6 +1,7 @@
 import { install, type Send } from "./core";
 
 // <script defer src="https://…/t.js" data-key="pk_…"></script>
+// Add data-no-storage to never read or write localStorage (no "don't count my visits" flag there).
 const script = document.currentScript as HTMLScriptElement | null;
 
 if (script) {
@@ -19,7 +20,7 @@ if (script) {
 			.then((response) => (response.status === 200 ? response.json() : null))
 			.catch(() => null);
 
-	const installed = install({ win: window, key: script.dataset.key, send });
+	const installed = install({ win: window, key: script.dataset.key, send, noStorage: script.hasAttribute("data-no-storage") });
 	if (installed) {
 		installed.start();
 

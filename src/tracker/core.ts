@@ -2,7 +2,8 @@
  * BobbyBuilds tracker. Built into public/t.js by scripts/build-tracker.mjs.
  *
  * No cookies and no fingerprinting. Its only use of localStorage is reading the owner's own
- * "don't count my visits" flag (./ignore.ts). Sends nothing at all when Global Privacy
+ * "don't count my visits" flag (./ignore.ts), and with data-no-storage on the script tag it never
+ * touches localStorage at all (the flag doesn't work there, so the owner's visits are counted). Sends nothing at all when Global Privacy
  * Control or Do Not Track is on, in automated browsers, or when that flag is set. Sends as little as it can:
  * the path (never the query string), ref and utm_* only, the referrer's domain only,
  * the viewport width and the browser language.
@@ -230,14 +231,16 @@ export function createTracker({ key, win, send, now = () => Date.now() }: { key:
 /**
  * Sets up window.bobby and starts tracking. When tracking is off (GPC, DNT, automation, or the
  * owner's "don't count my visits" flag), bobby.track still exists but does nothing, so site code never breaks.
+ * With noStorage (data-no-storage on the script tag), localStorage is never read or written, so
+ * the owner's flag and #bobby-ignore / #bobby-count do nothing on that site.
  * Returns the tracker, or null when tracking is off.
  */
-export function install({ win, key, send }: { win: Window; key: string | undefined; send: Send }) {
+export function install({ win, key, send, noStorage = false }: { win: Window; key: string | undefined; send: Send; noStorage?: boolean }) {
 	const w = win as TrackerWindow;
 	const queued = Array.isArray(w.bobby?.q) ? (w.bobby!.q as unknown[][]) : [];
 
 	// Checked first, so the #bobby-ignore link works (and says so) even with GPC on.
-	const ignored = ownerIgnored(win);
+	const ignored = !noStorage && ownerIgnored(win);
 	if (!key || ignored || !shouldRun(win)) {
 		w.bobby = { track() {} };
 		return null;

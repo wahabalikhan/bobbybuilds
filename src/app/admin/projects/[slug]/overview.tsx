@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { MakeLink } from "@/components/admin/make-link";
 import { selectBaseClass } from "@/components/admin/field-styles";
 import { AutoSubmitForm } from "@/components/admin/auto-submit-form";
@@ -33,6 +33,8 @@ import { funnel, parseFunnel } from "@/lib/db/funnel";
 import type { Project } from "@/lib/db/projects";
 import { change, formatCount, formatDuration, formatLongDay, formatLongUkTime, formatPercent, formatSeconds, formatWhole } from "@/lib/format";
 import { adminHref } from "@/lib/site";
+import { WAITING_LISTS } from "@/lib/admin/waiting-list";
+import { WaitingList, WaitingListLoading } from "./waiting-list";
 
 export type OverviewProps = {
 	project: Project;
@@ -48,7 +50,8 @@ const ADVANCED_PARAMS = ["name", "source", "page"];
 
 /**
  * A project at a glance, one scrolling page, top to bottom: visitors; top pages and sources (each
- * with "See all"); Searches (projects that send them, like RealTechJobs: counts and search health on
+ * with "See all"); the waiting list (projects in WAITING_LISTS, like Worklog: its own section,
+ * streamed in so a slow site doesn't hold the page up); Searches (projects that send them, like RealTechJobs: counts and search health on
  * one line, top searches, found nothing, and companies waiting for review); tracked links, with
  * "Make a link"; the funnel as one line; uptime as one line. Then "All the detail" and "Advanced",
  * both closed.
@@ -110,6 +113,12 @@ export async function Overview({ project, range, today, now, query, hrefFor }: O
 					}
 				/>
 			</div>
+			)}
+
+			{WAITING_LISTS[project.slug] && (
+				<Suspense fallback={<WaitingListLoading />}>
+					<WaitingList project={project} today={today} now={now} />
+				</Suspense>
 			)}
 
 			<Searches project={project} range={range} today={today} searches={searches} topSearches={topSearches} emptySearches={emptySearches} numbers={numbers} rawNote={rawNote} />

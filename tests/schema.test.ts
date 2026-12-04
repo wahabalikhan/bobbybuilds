@@ -509,3 +509,12 @@ describe("project icons", () => {
 		await expect(insert("project_icons", { project_id: other, checked_at: 1, last_error: "No usable icon on the site." })).resolves.toBeTruthy();
 	});
 });
+
+describe("waiting list reads (migration 0027)", () => {
+	it("keeps one real time per project", async () => {
+		const project = await createProject();
+		await expectRejected(insert("waiting_list_reads", { project_id: project, last_ok_at: 0 }));
+		await expect(insert("waiting_list_reads", { project_id: project, last_ok_at: 1796288400000 })).resolves.toBeTruthy();
+		await expectRejected(insert("waiting_list_reads", { project_id: project, last_ok_at: 1796288400001 }), /UNIQUE constraint failed|PRIMARY KEY/);
+	});
+});

@@ -127,6 +127,17 @@ describe("don't count my visits", () => {
 		expect(ownerIgnored(other.w)).toBe(false);
 		expect(other.win.location.hash).toBe("#contact");
 	});
+
+	it("with data-no-storage, never reads or writes localStorage, even with #bobby-ignore", async () => {
+		const { win, w, sent, send } = setup("https://worklog.bobbybuilds.app/#bobby-ignore");
+		let touched = 0;
+		Object.defineProperty(win, "localStorage", { get: () => { touched++; throw new Error("touched"); }, configurable: true });
+		install({ win: w, key: "pk_test", send, noStorage: true })!.start();
+		await tick();
+		expect(touched).toBe(0);
+		expect(win.location.hash).toBe("#bobby-ignore");
+		expect(sent.filter((s) => s.path === "/v1/pv")).toHaveLength(1);
+	});
 });
 
 describe("page views", () => {
